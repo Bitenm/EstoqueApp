@@ -3,18 +3,24 @@ package com.gabriel.estoqueapp;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.gabriel.estoqueapp.db.AppDatabase;
+import com.gabriel.estoqueapp.model.User;
+import com.gabriel.estoqueapp.util.PasswordUtils;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class LoginActivity extends AppCompatActivity {
 
-    private EditText editEmail;
-    private EditText editSenha;
-    private Button buttonEntrar;
+    private TextInputEditText editEmail;
+    private TextInputEditText editSenha;
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,29 +29,40 @@ public class LoginActivity extends AppCompatActivity {
 
         editEmail = findViewById(R.id.editEmail);
         editSenha = findViewById(R.id.editSenha);
-        buttonEntrar = findViewById(R.id.buttonEntrar);
 
-        buttonEntrar.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                tentarLogin();
-            }
-        });
+        findViewById(R.id.buttonEntrar).setOnClickListener(v -> tentarLogin());
+        findViewById(R.id.textIrParaCadastro).setOnClickListener(v ->
+                startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
     }
 
     private void tentarLogin() {
-        String email = editEmail.getText().toString().trim();
-        String senha = editSenha.getText().toString().trim();
+        String email = textDe(editEmail);
+        String senha = textDe(editSenha);
 
         if (TextUtils.isEmpty(email) || TextUtils.isEmpty(senha)) {
-            Toast.makeText(this, "Preencha email e senha para continuar", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.msg_campos_obrigatorios, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Login de demonstração: não valida contra um backend real,
-        // apenas simula o fluxo de autenticação antes de liberar o app.
-        Intent intent = new Intent(LoginActivity.this, ProductListActivity.class);
-        startActivity(intent);
-        finish();
+        executor.execute(() -> {
+            AppDatabase db = AppDatabase.getInstance(getApplicationContext());
+            User usuario = db.userDao().buscarPorEmail(email);
+
+            boolean credenciaisValidas = usuario != null
+                    && PasswordUtils.senhaConfere(senha, usuario.getSalt(), usuario.getSenhaHash());
+
+            runOnUiThread(() -> {
+                if (credenciaisValidas) {
+                    startActivity(new Intent(LoginActivity.this, ProductListActivity.class));
+                    finish();
+                } else {
+                    Toast.makeText(this, R.string.msg_login_invalido, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private String textDe(TextInputEditText edit) {
+        return edit.getText() == null ? "" : edit.getText().toString().trim();
     }
 }

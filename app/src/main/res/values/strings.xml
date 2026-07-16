@@ -1,10 +1,23 @@
 <resources>
     <string name="app_name">EstoqueApp</string>
     <string name="login_subtitle">Consultor de Produtos - Demo</string>
+    <string name="cadastro_subtitle">Crie sua conta para continuar</string>
     <string name="hint_email">E-mail</string>
     <string name="hint_senha">Senha</string>
+    <string name="hint_nome">Nome completo</string>
+    <string name="hint_confirmar_senha">Confirmar senha</string>
     <string name="action_entrar">Entrar</string>
+    <string name="action_cadastrar">Cadastrar</string>
+    <string name="action_ir_cadastro">Não tem conta? Cadastre-se</string>
+    <string name="action_ja_tenho_conta">Já tem conta? Entrar</string>
     <string name="title_product_list">Produtos</string>
     <string name="title_product_detail">Detalhes do Produto</string>
     <string name="desc_product_image">Imagem do produto</string>
+    <string name="msg_campos_obrigatorios">Preencha todos os campos</string>
+    <string name="msg_email_invalido">Informe um e-mail válido</string>
+    <string name="msg_senha_curta">A senha precisa ter pelo menos 6 caracteres</string>
+    <string name="msg_senhas_diferentes">As senhas não coincidem</string>
+    <string name="msg_email_existente">Já existe uma conta com esse e-mail</string>
+    <string name="msg_cadastro_sucesso">Cadastro realizado! Faça login para continuar.</string>
+    <string name="msg_login_invalido">E-mail ou senha inválidos</string>
 </resources>
