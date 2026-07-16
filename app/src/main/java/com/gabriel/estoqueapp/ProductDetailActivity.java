@@ -21,6 +21,10 @@ public class ProductDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_product_detail);
         setTitle(getString(R.string.title_product_detail));
 
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         Product produto = (Product) getIntent().getSerializableExtra(EXTRA_PRODUCT);
         if (produto == null) {
             finish();
@@ -44,5 +48,11 @@ public class ProductDetailActivity extends AppCompatActivity {
             textRating.setText(String.format(Locale.getDefault(), "%.1f ★ (%d avaliacoes)",
                     produto.getRating().getRate(), produto.getRating().getCount()));
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 }

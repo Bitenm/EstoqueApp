@@ -24,6 +24,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     }
 
     private final List<Product> produtos = new ArrayList<>();
+    private final List<Product> produtosCompletos = new ArrayList<>();
     private final OnProductClickListener listener;
 
     public ProductAdapter(OnProductClickListener listener) {
@@ -31,8 +32,25 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     }
 
     public void setProdutos(List<Product> novosProdutos) {
+        produtosCompletos.clear();
+        produtosCompletos.addAll(novosProdutos);
         produtos.clear();
         produtos.addAll(novosProdutos);
+        notifyDataSetChanged();
+    }
+
+    public void filtrar(String texto) {
+        produtos.clear();
+        if (texto == null || texto.trim().isEmpty()) {
+            produtos.addAll(produtosCompletos);
+        } else {
+            String termo = texto.trim().toLowerCase(Locale.getDefault());
+            for (Product produto : produtosCompletos) {
+                if (produto.getTitle().toLowerCase(Locale.getDefault()).contains(termo)) {
+                    produtos.add(produto);
+                }
+            }
+        }
         notifyDataSetChanged();
     }
 
