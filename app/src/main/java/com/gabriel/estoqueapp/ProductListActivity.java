@@ -106,7 +106,8 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
     private void carregarProdutos() {
         // Se o SwipeRefreshLayout já está mostrando seu próprio indicador
         // (usuário puxou a lista pra atualizar), não precisa duplicar com a ProgressBar central.
-        if (!swipeRefresh.isRefreshing()) {
+        final boolean isRefreshManual = swipeRefresh.isRefreshing();
+        if (!isRefreshManual) {
             progressBar.setVisibility(View.VISIBLE);
         }
 
@@ -119,6 +120,10 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
 
                 if (response.isSuccessful() && response.body() != null) {
                     adapter.setProdutos(response.body());
+                    if (isRefreshManual) {
+                        Toast.makeText(ProductListActivity.this,
+                                "Produtos atualizados! (nova chamada à API)", Toast.LENGTH_SHORT).show();
+                    }
                 } else {
                     Toast.makeText(ProductListActivity.this,
                             "Erro ao buscar produtos: " + response.code(), Toast.LENGTH_SHORT).show();
