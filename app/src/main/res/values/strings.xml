@@ -23,4 +23,7 @@
     <string name="hint_buscar_produto">Buscar produtos…</string>
     <string name="action_sair">Sair</string>
     <string name="desc_icone_sair">Sair da conta</string>
+    <string name="msg_confirmar_logout">Tem certeza que deseja sair da sua conta?</string>
+    <string name="action_cancelar">Cancelar</string>
+    <string name="label_fonte_api">🌐 Dados carregados via API REST (fakestoreapi.com) — arraste para baixo para atualizar</string>
 </resources>

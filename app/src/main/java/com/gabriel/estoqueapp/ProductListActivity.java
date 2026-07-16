@@ -11,9 +11,11 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.gabriel.estoqueapp.adapter.ProductAdapter;
 import com.gabriel.estoqueapp.model.Product;
@@ -31,6 +33,7 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
     private RecyclerView recyclerView;
     private ProgressBar progressBar;
     private EditText editSearch;
+    private SwipeRefreshLayout swipeRefresh;
     private ProductAdapter adapter;
 
     @Override
@@ -42,10 +45,14 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
         recyclerView = findViewById(R.id.recyclerProducts);
         progressBar = findViewById(R.id.progressBar);
         editSearch = findViewById(R.id.editSearch);
+        swipeRefresh = findViewById(R.id.swipeRefresh);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new ProductAdapter(this);
         recyclerView.setAdapter(adapter);
+
+        swipeRefresh.setColorSchemeResources(R.color.colorAccent);
+        swipeRefresh.setOnRefreshListener(this::carregarProdutos);
 
         editSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -74,10 +81,19 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_logout) {
-            fazerLogout();
+            confirmarLogout();
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void confirmarLogout() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.action_sair)
+                .setMessage(R.string.msg_confirmar_logout)
+                .setPositiveButton(R.string.action_sair, (dialog, which) -> fazerLogout())
+                .setNegativeButton(R.string.action_cancelar, null)
+                .show();
     }
 
     private void fazerLogout() {
@@ -88,13 +104,18 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
     }
 
     private void carregarProdutos() {
-        progressBar.setVisibility(View.VISIBLE);
+        // Se o SwipeRefreshLayout já está mostrando seu próprio indicador
+        // (usuário puxou a lista pra atualizar), não precisa duplicar com a ProgressBar central.
+        if (!swipeRefresh.isRefreshing()) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
 
         ApiService apiService = RetrofitClient.getClient().create(ApiService.class);
         apiService.getProducts().enqueue(new Callback<List<Product>>() {
             @Override
             public void onResponse(Call<List<Product>> call, Response<List<Product>> response) {
                 progressBar.setVisibility(View.GONE);
+                swipeRefresh.setRefreshing(false);
 
                 if (response.isSuccessful() && response.body() != null) {
                     adapter.setProdutos(response.body());
@@ -107,6 +128,7 @@ public class ProductListActivity extends AppCompatActivity implements ProductAda
             @Override
             public void onFailure(Call<List<Product>> call, Throwable t) {
                 progressBar.setVisibility(View.GONE);
+                swipeRefresh.setRefreshing(false);
                 Toast.makeText(ProductListActivity.this,
                         "Falha de conexão: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
